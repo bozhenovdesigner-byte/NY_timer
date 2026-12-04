@@ -456,7 +456,7 @@
         form.classList.add('hidden');
         countdown.classList.add('active');
         greeting.textContent = name + ', до Нового года осталось:';
-        try { localStorage.setItem('nyTimerName', name); } catch (_) {}
+        try { localStorage.setItem('nyTimerTestName', name); } catch (_) {}
         update();
         if (phraseTimer) window.clearInterval(phraseTimer);
         phraseTimer = window.setInterval(() => {
@@ -500,7 +500,7 @@
       });
 
       try {
-        const savedName = localStorage.getItem('nyTimerName');
+        const savedName = localStorage.getItem('nyTimerTestName');
         if (savedName && savedName.trim()) showCountdown(savedName.trim());
       } catch (_) {}
 
@@ -514,7 +514,7 @@
         document.getElementById('fireworks').innerHTML = '';
         if (phraseTimer) window.clearInterval(phraseTimer);
         currentName = '';
-        try { localStorage.removeItem('nyTimerName'); } catch (_) {}
+        try { localStorage.removeItem('nyTimerTestName'); } catch (_) {}
         nameInput.value = '';
         error.textContent = '';
         nameInput.focus();
