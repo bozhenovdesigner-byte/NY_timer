@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#30483a">
+  <title>До Нового года!</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --forest: #30483a;
+      --green-top: #008d4c;
+      --green-bottom: #002f12;
+      --white: #fff;
+    }
+    * { box-sizing: border-box; }
+    html, body { min-height: 100%; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      overflow-x: hidden;
+      padding: 48px 20px;
+      background: var(--forest);
+      color: var(--white);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+    .scene {
+      position: relative;
+      width: min(72vw, 920px);
+      min-width: 590px;
+      min-height: 460px;
+      display: grid;
+      place-items: center;
+    }
+    .panel {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      min-height: 382px;
+      padding: 72px 9%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 0 0 18px 18px;
+      background: linear-gradient(145deg, var(--green-top) 0%, #006b36 43%, var(--green-bottom) 100%);
+      box-shadow: 0 22px 55px rgba(0,0,0,.12);
+      text-align: center;
+    }
+    .content { width: 100%; max-width: 680px; }
+    .intro { text-align: left; max-width: 425px; margin: 0 auto; }
+    h1 {
+      margin: 0 0 18px;
+      font-size: clamp(24px, 3vw, 34px);
+      line-height: 1.18;
+      font-weight: 750;
+      letter-spacing: -.5px;
+    }
+    .intro h1 { font-size: 16px; letter-spacing: 0; margin-bottom: 18px; }
+    .form-row { display: flex; gap: 16px; }
+    input {
+      min-width: 0;
+      flex: 1;
+      height: 40px;
+      padding: 0 14px;
+      border: 0;
+      border-radius: 6px;
+      outline: 2px solid transparent;
+      background: #fff;
+      color: #17251c;
+      font: inherit;
+      font-size: 15px;
+    }
+    input:focus { outline-color: #9fffc1; outline-offset: 2px; }
+    button {
+      min-height: 40px;
+      padding: 0 17px;
+      border: 0;
+      border-radius: 6px;
+      background: #079b2c;
+      color: white;
+      font: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background .18s ease, transform .18s ease;
+    }
+    button:hover { background: #10b83c; transform: translateY(-1px); }
+    button:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+    .error { min-height: 18px; margin: 9px 0 0; color: #ffe2a8; font-size: 12px; }
+    .countdown-screen { display: none; }
+    .countdown-screen.active { display: block; animation: appear .55s ease both; }
+    .intro.hidden { display: none; }
+    .countdown-screen h1 { margin-bottom: 28px; }
+    .digits {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(8px, 2vw, 22px);
+      margin: 0 auto;
+    }
+    .digit {
+      min-width: 0;
+      padding: 17px 6px 13px;
+      border: 1px solid rgba(255,255,255,.17);
+      border-radius: 12px;
+      background: rgba(0,0,0,.13);
+    }
+    .number {
+      display: block;
+      font-size: clamp(30px, 5vw, 58px);
+      line-height: 1;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -2px;
+    }
+    .unit { display: block; margin-top: 9px; font-size: 12px; opacity: .88; }
+    .quip {
+      min-height: 38px;
+      max-width: 560px;
+      margin: 23px auto 0;
+      font-size: 14px;
+      line-height: 1.45;
+      color: rgba(255,255,255,.9);
+      transition: opacity .25s ease;
+    }
+    .quip.fade { opacity: 0; }
+    .bauble {
+      position: absolute;
+      z-index: 2;
+      height: auto;
+      object-fit: contain;
+      pointer-events: none;
+      filter: drop-shadow(0 5px 5px rgba(0,0,0,.12));
+    }
+    .red { width: 17%; left: -9.5%; top: 5px; }
+    .blue { width: 27%; right: -10.5%; top: -38px; }
+    .pink { width: 20%; left: -5%; bottom: -5px; }
+    .orange { width: 28%; right: -8%; bottom: -62px; }
+    .new-year h1 { font-size: clamp(32px, 5vw, 58px); }
+    .new-year p { font-size: 17px; line-height: 1.5; }
+    @keyframes appear { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
+
+    @media (max-width: 700px) {
+      body { padding: 35px 16px 50px; }
+      .scene { width: 100%; min-width: 0; min-height: 0; padding: 62px 0 55px; }
+      .panel { min-height: 390px; padding: 92px 22px 78px; border-radius: 0 0 15px 15px; }
+      .red { width: 23%; left: -3%; top: 20px; }
+      .blue { width: 31%; right: -2%; top: 0; }
+      .pink { width: 25%; left: -1%; bottom: 8px; }
+      .orange { width: 31%; right: -1%; bottom: -4px; }
+      .intro { max-width: 430px; }
+      .form-row { gap: 9px; }
+      button { padding: 0 13px; }
+      .countdown-screen h1 { font-size: 23px; margin-bottom: 22px; }
+      .digits { gap: 6px; }
+      .digit { padding: 14px 3px 11px; border-radius: 9px; }
+      .number { font-size: clamp(25px, 8vw, 39px); letter-spacing: -1px; }
+      .unit { font-size: 10px; }
+      .quip { margin-top: 18px; font-size: 13px; }
+    }
+    @media (max-width: 380px) {
+      .panel { padding-left: 15px; padding-right: 15px; }
+      .intro h1 { font-size: 15px; }
+      .form-row { flex-direction: column; }
+      .form-row button { width: 100%; }
+      .panel { min-height: 410px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="scene" aria-live="polite">
+    <img class="bauble red" src="ball-red.png" alt="">
+    <img class="bauble blue" src="ball-blue.png" alt="">
+    <img class="bauble pink" src="ball-pink.png" alt="">
+    <img class="bauble orange" src="ball-orange.png" alt="">
+
+    <section class="panel">
+      <div class="content">
+        <form class="intro" id="name-form">
+          <h1>Скорее! Введи своё имя!</h1>
+          <div class="form-row">
+            <input id="name" name="name" type="text" maxlength="24" autocomplete="given-name" aria-label="Твоё имя">
+            <button type="submit">Вперёд!</button>
+          </div>
+          <p class="error" id="error" role="status"></p>
+        </form>
+
+        <section class="countdown-screen" id="countdown-screen">
+          <h1 id="greeting">До Нового года осталось:</h1>
+          <div class="digits" aria-label="Обратный отсчёт">
+            <div class="digit"><span class="number" id="days">00</span><span class="unit">дней</span></div>
+            <div class="digit"><span class="number" id="hours">00</span><span class="unit">часов</span></div>
+            <div class="digit"><span class="number" id="minutes">00</span><span class="unit">минут</span></div>
+            <div class="digit"><span class="number" id="seconds">00</span><span class="unit">секунд</span></div>
+          </div>
+          <p class="quip" id="quip">Дед Мороз уже выехал. Навигатор пока молчит.</p>
+        </section>
+
+        <section class="countdown-screen new-year" id="new-year-screen">
+          <h1 id="new-year-title">С Новым годом!</h1>
+          <p>Официально: ждать больше нечего. Пора праздновать! 🎉</p>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const target = new Date(2027, 0, 1, 0, 0, 0, 0);
+      const form = document.getElementById('name-form');
+      const nameInput = document.getElementById('name');
+      const error = document.getElementById('error');
+      const countdown = document.getElementById('countdown-screen');
+      const newYear = document.getElementById('new-year-screen');
+      const greeting = document.getElementById('greeting');
+      const quip = document.getElementById('quip');
+      let currentName = '';
+
+      const phrases = [
+        'Дед Мороз уже выехал. Навигатор пока молчит.',
+        'Проверка подарков: процесс идёт, не мешай.',
+        'Снегурочка просила передать: потерпи, она тоже ждёт.',
+        'Внимание! Уровень предновогоднего ожидания превышает норму.',
+        'Ёлка наряжена. Подарки замаскированы. Операция продолжается.',
+        'Каждая секунда приближает тебя к мандаринам.',
+        'Дед Мороз следит за таймером. Не подведи дедушку.',
+        'Секунды идут. Мандарины заканчиваются. Ситуация напряжённая.',
+        'Новый год не ускоряется от того, что ты на него смотришь. Хотя продолжай.',
+        'Срочное сообщение: 2027 год уже собирает вещи.'
+      ];
+      let phraseIndex = 0;
+      let phraseTimer;
+
+      function showCountdown(name) {
+        currentName = name;
+        form.classList.add('hidden');
+        countdown.classList.add('active');
+        greeting.textContent = name + ', до Нового года осталось:';
+        try { localStorage.setItem('nyTimerName', name); } catch (_) {}
+        update();
+        phraseTimer = window.setInterval(() => {
+          quip.classList.add('fade');
+          window.setTimeout(() => {
+            phraseIndex = (phraseIndex + 1) % phrases.length;
+            quip.textContent = phrases[phraseIndex];
+            quip.classList.remove('fade');
+          }, 250);
+        }, 12000);
+      }
+
+      function update() {
+        const remaining = target.getTime() - Date.now();
+        if (remaining <= 0) {
+          countdown.classList.remove('active');
+          newYear.classList.add('active');
+          document.getElementById('new-year-title').textContent = 'С Новым годом, ' + currentName + '!';
+          if (phraseTimer) window.clearInterval(phraseTimer);
+          return;
+        }
+        const totalSeconds = Math.floor(remaining / 1000);
+        const values = {
+          days: Math.floor(totalSeconds / 86400),
+          hours: Math.floor((totalSeconds % 86400) / 3600),
+          minutes: Math.floor((totalSeconds % 3600) / 60),
+          seconds: totalSeconds % 60
+        };
+        Object.entries(values).forEach(([id, value]) => {
+          document.getElementById(id).textContent = id === 'days' ? String(value) : String(value).padStart(2, '0');
+        });
+      }
+
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        const name = nameInput.value.trim();
+        if (!name) {
+          error.textContent = 'Имя! Без имени Дед Мороз не найдёт адресата.';
+          nameInput.focus();
+          return;
+        }
+        error.textContent = '';
+        showCountdown(name);
+      });
+
+      try {
+        const savedName = localStorage.getItem('nyTimerName');
+        if (savedName && savedName.trim()) showCountdown(savedName.trim());
+      } catch (_) {}
+
+      window.setInterval(update, 1000);
+    })();
+  </script>
+</body>
+</html>
