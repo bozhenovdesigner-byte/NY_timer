@@ -453,47 +453,44 @@
       function launchFireworks() {
         const layer = document.getElementById('fireworks');
         const panel = document.querySelector('.panel');
-        window.clearInterval(fireworksInterval);
-        window.clearTimeout(fireworksStopTimer);
-        layer.innerHTML = '';
         buildGarland();
         panel.classList.add('celebrating');
+
         const colors = ['#f7d99a','#b7f5d0','#8ed8ff','#ff9dbd','#ffffff','#ffd166'];
         const centers = [
           [14,25],[35,17],[66,22],[87,31],[20,57],[49,45],[77,63],[35,78],[62,83],[91,76]
         ];
-        let wave = 0;
-        const burst = (point, waveIndex) => {
-          const [x,y] = point;
-          const count = 42;
-          for (let i = 0; i < count; i++) {
-            const angle = (Math.PI * 2 * i) / count + Math.random() * .12;
-            const distance = 65 + Math.random() * 105;
-            const particle = document.createElement('i');
-            particle.className = 'firework';
-            particle.style.setProperty('--x', x + '%');
-            particle.style.setProperty('--y', y + '%');
-            particle.style.setProperty('--dx', Math.cos(angle) * distance + 'px');
-            particle.style.setProperty('--dy', Math.sin(angle) * distance + 'px');
-            particle.style.setProperty('--c', colors[(i + waveIndex * 2) % colors.length]);
-            layer.appendChild(particle);
-          }
-        };
+
+        // Если праздничный режим уже работает, кнопка «Повторить салют»
+        // просто добавляет ещё один залп, не перезапуская бесконечный цикл.
         const launchWave = () => {
           const shuffled = centers.slice().sort(() => Math.random() - .5);
-          burst(shuffled[0], wave); burst(shuffled[1], wave + 1);
-          if (wave % 2 === 0) burst(shuffled[2], wave + 2);
-          wave++;
-          if (wave >= 8) {
-            window.clearInterval(fireworksInterval);
-            fireworksStopTimer = window.setTimeout(() => {
-              layer.innerHTML = '';
-              panel.classList.remove('celebrating');
-            }, 1900);
-          }
+          const points = [shuffled[0], shuffled[1]];
+          if (Math.random() > .28) points.push(shuffled[2]);
+
+          points.forEach((point, burstIndex) => {
+            const [x,y] = point;
+            const count = 42;
+            for (let i = 0; i < count; i++) {
+              const angle = (Math.PI * 2 * i) / count + Math.random() * .12;
+              const distance = 65 + Math.random() * 105;
+              const particle = document.createElement('i');
+              particle.className = 'firework';
+              particle.style.setProperty('--x', x + '%');
+              particle.style.setProperty('--y', y + '%');
+              particle.style.setProperty('--dx', Math.cos(angle) * distance + 'px');
+              particle.style.setProperty('--dy', Math.sin(angle) * distance + 'px');
+              particle.style.setProperty('--c', colors[(i + burstIndex + Math.floor(Math.random() * colors.length)) % colors.length]);
+              layer.appendChild(particle);
+              window.setTimeout(() => particle.remove(), 1900);
+            }
+          });
         };
+
         launchWave();
-        fireworksInterval = window.setInterval(launchWave, 760);
+        if (fireworksInterval === null) {
+          fireworksInterval = window.setInterval(launchWave, 760);
+        }
       }
 
       function activateNewYear() {
