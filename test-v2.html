@@ -569,6 +569,7 @@
         form.classList.remove('hidden');
         document.getElementById('debug-status').textContent = 'NAME / RESET';
         window.clearInterval(fireworksInterval);
+        fireworksInterval = null;
         window.clearTimeout(fireworksStopTimer);
         document.getElementById('fireworks').innerHTML = '';
         document.querySelector('.panel').classList.remove('celebrating');
