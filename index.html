@@ -3,18 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#30483a">
-  <title>До Нового года!</title>
+  <meta name="theme-color" content="#071b16">
+  <meta name="description" content="Персональный обратный отсчёт до Нового года 2027.">
+  <title>Новогодняя миссия · 2027</title>
   <style>
     :root {
       color-scheme: dark;
-      --forest: #30483a;
-      --green-top: #008d4c;
-      --green-bottom: #002f12;
-      --white: #fff;
+      --night: #071b16;
+      --deep: #0b2b20;
+      --mint: #b7f5d0;
+      --white: #f7fff9;
+      --muted: rgba(235,255,242,.68);
+      --gold: #f7d99a;
     }
     * { box-sizing: border-box; }
-    html, body { min-height: 100%; }
+    html { min-height: 100%; background: var(--night); }
     body {
       margin: 0;
       min-height: 100vh;
@@ -22,152 +25,270 @@
       display: grid;
       place-items: center;
       overflow-x: hidden;
-      padding: 48px 20px;
-      background: var(--forest);
+      padding: 64px 24px;
       color: var(--white);
-      font-family: Arial, Helvetica, sans-serif;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(ellipse at 16% 18%, rgba(19,125,83,.28), transparent 34%),
+        radial-gradient(ellipse at 85% 78%, rgba(28,92,118,.2), transparent 32%),
+        radial-gradient(ellipse at 50% 110%, rgba(19,92,58,.28), transparent 42%),
+        linear-gradient(145deg, #061711 0%, #0a211a 48%, #071a20 100%);
+    }
+    body::before, body::after {
+      content: "";
+      position: fixed;
+      pointer-events: none;
+      border-radius: 50%;
+      filter: blur(2px);
+      opacity: .5;
+    }
+    body::before {
+      width: 440px; height: 440px; left: -230px; top: 16%;
+      background: radial-gradient(circle, rgba(42,180,118,.18), transparent 68%);
+    }
+    body::after {
+      width: 520px; height: 520px; right: -280px; bottom: -8%;
+      background: radial-gradient(circle, rgba(65,145,176,.16), transparent 68%);
     }
     .scene {
       position: relative;
-      width: min(72vw, 920px);
-      min-width: 590px;
-      min-height: 460px;
+      isolation: isolate;
+      width: min(100%, 980px);
+      min-height: 570px;
       display: grid;
       place-items: center;
     }
     .panel {
       position: relative;
       z-index: 1;
-      width: 100%;
-      min-height: 382px;
-      padding: 72px 9%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 0 0 18px 18px;
-      background: linear-gradient(145deg, var(--green-top) 0%, #006b36 43%, var(--green-bottom) 100%);
-      box-shadow: 0 22px 55px rgba(0,0,0,.12);
+      width: min(100%, 790px);
+      min-height: 430px;
+      padding: 68px clamp(28px, 7vw, 78px) 58px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border: 1px solid rgba(201,255,220,.2);
+      border-radius: 34px;
+      background:
+        linear-gradient(145deg, rgba(22,102,67,.91), rgba(8,54,39,.94) 48%, rgba(5,37,34,.97));
+      box-shadow:
+        0 34px 100px rgba(0,0,0,.42),
+        0 0 0 8px rgba(174,255,208,.025),
+        inset 0 1px 0 rgba(255,255,255,.19),
+        inset 0 -30px 70px rgba(0,0,0,.13);
       text-align: center;
+      backdrop-filter: blur(18px);
     }
-    .content { width: 100%; max-width: 680px; }
-    .intro { text-align: left; max-width: 425px; margin: 0 auto; }
-    h1 {
-      margin: 0 0 18px;
-      font-size: clamp(24px, 3vw, 34px);
-      line-height: 1.18;
+    .panel::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border-radius: inherit;
+      background:
+        radial-gradient(ellipse at 50% -12%, rgba(190,255,218,.18), transparent 48%),
+        linear-gradient(115deg, transparent 20%, rgba(255,255,255,.035) 48%, transparent 72%);
+    }
+    .panel::after {
+      content: "";
+      position: absolute;
+      width: 70%; height: 1px;
+      top: 0; left: 15%;
+      background: linear-gradient(90deg, transparent, rgba(213,255,229,.48), transparent);
+    }
+    .content { position: relative; z-index: 1; width: 100%; max-width: 650px; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 23px;
+      color: var(--mint);
+      font-size: 11px;
       font-weight: 750;
-      letter-spacing: -.5px;
+      letter-spacing: .22em;
+      text-transform: uppercase;
     }
-    .intro h1 { font-size: 16px; letter-spacing: 0; margin-bottom: 18px; }
-    .form-row { display: flex; gap: 16px; }
+    .eyebrow::before, .eyebrow::after {
+      content: ""; width: 22px; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(183,245,208,.8));
+    }
+    .eyebrow::after { transform: scaleX(-1); }
+    h1 {
+      margin: 0;
+      color: #fbfff9;
+      font-size: clamp(30px, 4.5vw, 48px);
+      line-height: 1.08;
+      font-weight: 800;
+      letter-spacing: -.045em;
+      text-wrap: balance;
+      text-shadow: 0 3px 24px rgba(0,0,0,.18);
+    }
+    .intro { max-width: 490px; margin: 0 auto; }
+    .intro h1 { margin-bottom: 13px; }
+    .subline {
+      margin: 0 0 31px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.55;
+    }
+    .form-row {
+      display: flex;
+      gap: 10px;
+      padding: 7px;
+      border: 1px solid rgba(222,255,234,.18);
+      border-radius: 17px;
+      background: rgba(2,27,19,.38);
+      box-shadow: inset 0 2px 8px rgba(0,0,0,.16), 0 12px 28px rgba(0,0,0,.12);
+    }
     input {
       min-width: 0;
       flex: 1;
-      height: 40px;
-      padding: 0 14px;
-      border: 0;
-      border-radius: 6px;
-      outline: 2px solid transparent;
-      background: #fff;
-      color: #17251c;
-      font: inherit;
-      font-size: 15px;
-    }
-    input:focus { outline-color: #9fffc1; outline-offset: 2px; }
-    button {
-      min-height: 40px;
+      height: 54px;
       padding: 0 17px;
-      border: 0;
-      border-radius: 6px;
-      background: #079b2c;
-      color: white;
+      border: 1px solid transparent;
+      border-radius: 11px;
+      outline: none;
+      background: rgba(238,255,244,.96);
+      color: #10251b;
       font: inherit;
-      font-size: 13px;
-      cursor: pointer;
-      transition: background .18s ease, transform .18s ease;
+      font-size: 16px;
+      transition: box-shadow .2s ease, background .2s ease;
     }
-    button:hover { background: #10b83c; transform: translateY(-1px); }
-    button:focus-visible { outline: 2px solid white; outline-offset: 3px; }
-    .error { min-height: 18px; margin: 9px 0 0; color: #ffe2a8; font-size: 12px; }
+    input::placeholder { color: #72877a; }
+    input:focus { background: #fff; box-shadow: 0 0 0 3px rgba(166,255,200,.42); }
+    button {
+      min-width: 142px;
+      min-height: 54px;
+      padding: 0 22px;
+      border: 1px solid rgba(255,255,255,.26);
+      border-radius: 11px;
+      background: linear-gradient(135deg, #f8dfaa, #eabf70);
+      color: #26351f;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: .01em;
+      cursor: pointer;
+      box-shadow: 0 7px 20px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.65);
+      transition: transform .2s ease, filter .2s ease, box-shadow .2s ease;
+    }
+    button:hover { transform: translateY(-2px); filter: brightness(1.06); box-shadow: 0 11px 26px rgba(0,0,0,.23), 0 0 22px rgba(247,217,154,.16); }
+    button:active { transform: translateY(0) scale(.985); }
+    button:focus-visible { outline: 2px solid white; outline-offset: 4px; }
+    .error { min-height: 20px; margin: 10px 0 0; color: #ffdfaa; font-size: 12px; }
     .countdown-screen { display: none; }
-    .countdown-screen.active { display: block; animation: appear .55s ease both; }
+    .countdown-screen.active { display: block; animation: appear .7s cubic-bezier(.2,.8,.2,1) both; }
     .intro.hidden { display: none; }
-    .countdown-screen h1 { margin-bottom: 28px; }
+    .countdown-screen h1 { max-width: 680px; margin: 0 auto 34px; font-size: clamp(29px, 4.4vw, 46px); }
+    .countdown-screen h1 span { color: #c6f7d6; }
     .digits {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: clamp(8px, 2vw, 22px);
+      gap: 12px;
       margin: 0 auto;
     }
     .digit {
+      position: relative;
       min-width: 0;
-      padding: 17px 6px 13px;
-      border: 1px solid rgba(255,255,255,.17);
-      border-radius: 12px;
-      background: rgba(0,0,0,.13);
+      padding: 22px 8px 18px;
+      overflow: hidden;
+      border: 1px solid rgba(211,255,225,.19);
+      border-radius: 18px;
+      background: linear-gradient(155deg, rgba(221,255,233,.12), rgba(0,28,20,.24));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.09), 0 10px 24px rgba(0,0,0,.09);
+    }
+    .digit::before {
+      content: "";
+      position: absolute; inset: 0 0 auto; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(225,255,235,.36), transparent);
     }
     .number {
       display: block;
-      font-size: clamp(30px, 5vw, 58px);
+      color: #fff;
+      font-size: clamp(34px, 5vw, 58px);
       line-height: 1;
-      font-weight: 800;
+      font-weight: 820;
       font-variant-numeric: tabular-nums;
-      letter-spacing: -2px;
+      letter-spacing: -.055em;
+      text-shadow: 0 0 26px rgba(178,255,206,.13);
     }
-    .unit { display: block; margin-top: 9px; font-size: 12px; opacity: .88; }
+    .unit {
+      display: block;
+      margin-top: 11px;
+      color: rgba(225,255,235,.69);
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: .17em;
+      text-transform: uppercase;
+    }
     .quip {
-      min-height: 38px;
+      min-height: 42px;
       max-width: 560px;
-      margin: 23px auto 0;
+      margin: 27px auto 0;
+      color: rgba(240,255,245,.78);
       font-size: 14px;
-      line-height: 1.45;
-      color: rgba(255,255,255,.9);
-      transition: opacity .25s ease;
+      line-height: 1.5;
+      transition: opacity .3s ease, transform .3s ease;
     }
-    .quip.fade { opacity: 0; }
+    .quip.fade { opacity: 0; transform: translateY(4px); }
+    .quip-mark { color: var(--gold); }
     .bauble {
       position: absolute;
-      z-index: 2;
+      z-index: 3;
       height: auto;
       object-fit: contain;
       pointer-events: none;
-      filter: drop-shadow(0 5px 5px rgba(0,0,0,.12));
+      will-change: transform, filter;
+      filter: drop-shadow(0 12px 13px rgba(0,0,0,.3)) drop-shadow(0 0 13px rgba(255,255,255,.13));
     }
-    .red { width: 17%; left: -9.5%; top: 5px; }
-    .blue { width: 27%; right: -10.5%; top: -38px; }
-    .pink { width: 20%; left: -5%; bottom: -5px; }
-    .orange { width: 28%; right: -8%; bottom: -62px; }
-    .new-year h1 { font-size: clamp(32px, 5vw, 58px); }
-    .new-year p { font-size: 17px; line-height: 1.5; }
-    @keyframes appear { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
+    .red { width: 17%; left: -1.5%; top: 3%; animation: float-a 7.2s ease-in-out infinite; filter: drop-shadow(0 12px 13px rgba(0,0,0,.3)) drop-shadow(0 0 17px rgba(255,92,92,.24)); }
+    .blue { width: 25%; right: -2%; top: -1%; animation: float-b 8.5s ease-in-out infinite; filter: drop-shadow(0 12px 13px rgba(0,0,0,.3)) drop-shadow(0 0 19px rgba(85,171,255,.27)); }
+    .pink { width: 19%; left: -1%; bottom: 1%; animation: float-c 7.8s ease-in-out infinite; filter: drop-shadow(0 12px 13px rgba(0,0,0,.3)) drop-shadow(0 0 18px rgba(219,120,255,.25)); }
+    .orange { width: 25%; right: -1%; bottom: -2%; animation: float-d 9s ease-in-out infinite; filter: drop-shadow(0 12px 13px rgba(0,0,0,.3)) drop-shadow(0 0 19px rgba(255,190,82,.25)); }
+    .new-year h1 { font-size: clamp(38px, 6vw, 64px); }
+    .new-year p { margin: 20px auto 0; color: var(--muted); font-size: 16px; line-height: 1.6; }
+    .new-year .celebrate { margin-top: 25px; color: var(--gold); font-size: 12px; font-weight: 750; letter-spacing: .2em; text-transform: uppercase; }
+    @keyframes float-a { 0%,100% { transform: translate3d(0,0,0) rotate(-3deg); } 50% { transform: translate3d(5px,-13px,0) rotate(1deg); } }
+    @keyframes float-b { 0%,100% { transform: translate3d(0,0,0) rotate(3deg); } 50% { transform: translate3d(-7px,14px,0) rotate(-2deg); } }
+    @keyframes float-c { 0%,100% { transform: translate3d(0,0,0) rotate(2deg); } 50% { transform: translate3d(7px,12px,0) rotate(-2deg); } }
+    @keyframes float-d { 0%,100% { transform: translate3d(0,0,0) rotate(-2deg); } 50% { transform: translate3d(-6px,-14px,0) rotate(2deg); } }
+    @keyframes appear { from { opacity: 0; transform: translateY(12px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
 
-    @media (max-width: 700px) {
-      body { padding: 35px 16px 50px; }
-      .scene { width: 100%; min-width: 0; min-height: 0; padding: 62px 0 55px; }
-      .panel { min-height: 390px; padding: 92px 22px 78px; border-radius: 0 0 15px 15px; }
-      .red { width: 23%; left: -3%; top: 20px; }
-      .blue { width: 31%; right: -2%; top: 0; }
-      .pink { width: 25%; left: -1%; bottom: 8px; }
-      .orange { width: 31%; right: -1%; bottom: -4px; }
-      .intro { max-width: 430px; }
-      .form-row { gap: 9px; }
-      button { padding: 0 13px; }
-      .countdown-screen h1 { font-size: 23px; margin-bottom: 22px; }
-      .digits { gap: 6px; }
-      .digit { padding: 14px 3px 11px; border-radius: 9px; }
-      .number { font-size: clamp(25px, 8vw, 39px); letter-spacing: -1px; }
-      .unit { font-size: 10px; }
-      .quip { margin-top: 18px; font-size: 13px; }
+    @media (max-width: 720px) {
+      body { padding: 42px 18px 48px; }
+      .scene { min-height: 540px; }
+      .panel { width: calc(100% - 22px); min-height: 410px; padding: 72px 28px 62px; border-radius: 28px; }
+      .red { width: 22%; left: -1%; top: 3%; }
+      .blue { width: 29%; right: -1%; top: 1%; }
+      .pink { width: 23%; left: -1%; bottom: 1%; }
+      .orange { width: 29%; right: -1%; bottom: -1%; }
+      .digits { gap: 8px; }
+      .digit { padding: 18px 4px 15px; border-radius: 14px; }
+      .number { font-size: clamp(29px, 7vw, 43px); }
+      .unit { font-size: 9px; letter-spacing: .1em; }
     }
-    @media (max-width: 380px) {
-      .panel { padding-left: 15px; padding-right: 15px; }
-      .intro h1 { font-size: 15px; }
-      .form-row { flex-direction: column; }
-      .form-row button { width: 100%; }
-      .panel { min-height: 410px; }
+    @media (max-width: 520px) {
+      body { padding: 28px 12px 34px; }
+      .scene { min-height: 600px; }
+      .panel { width: calc(100% - 12px); min-height: 440px; padding: 83px 19px 76px; border-radius: 24px; }
+      .eyebrow { margin-bottom: 18px; font-size: 9px; letter-spacing: .17em; }
+      .intro h1 { font-size: clamp(27px, 8vw, 36px); }
+      .subline { margin-bottom: 23px; font-size: 13px; }
+      .form-row { flex-direction: column; padding: 6px; border-radius: 14px; }
+      input, button { width: 100%; height: 51px; min-height: 51px; }
+      .countdown-screen h1 { margin-bottom: 24px; font-size: clamp(25px, 7vw, 34px); }
+      .digits { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+      .digit { padding: 15px 5px 12px; }
+      .number { font-size: clamp(34px, 10vw, 48px); }
+      .unit { margin-top: 7px; font-size: 9px; }
+      .quip { min-height: 42px; margin-top: 19px; font-size: 12px; }
+      .red { width: 23%; left: 0; top: 1%; }
+      .blue { width: 30%; right: 0; top: 0; }
+      .pink { width: 24%; left: 0; bottom: 0; }
+      .orange { width: 30%; right: 0; bottom: 0; }
     }
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+      *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
     }
   </style>
 </head>
@@ -181,15 +302,18 @@
     <section class="panel">
       <div class="content">
         <form class="intro" id="name-form">
-          <h1>Скорее! Введи своё имя!</h1>
+          <p class="eyebrow">Новогодняя миссия · 2027</p>
+          <h1>Скорее! Введи своё имя</h1>
+          <p class="subline">У нас тут кое-что праздничное намечается.<br>Нужно только узнать, кого поздравлять.</p>
           <div class="form-row">
-            <input id="name" name="name" type="text" maxlength="24" autocomplete="given-name" aria-label="Твоё имя">
-            <button type="submit">Вперёд!</button>
+            <input id="name" name="name" type="text" maxlength="24" autocomplete="given-name" placeholder="Как тебя зовут?" aria-label="Твоё имя">
+            <button type="submit">Поехали <span aria-hidden="true">→</span></button>
           </div>
           <p class="error" id="error" role="status"></p>
         </form>
 
         <section class="countdown-screen" id="countdown-screen">
+          <p class="eyebrow">Обратный отсчёт запущен</p>
           <h1 id="greeting">До Нового года осталось:</h1>
           <div class="digits" aria-label="Обратный отсчёт">
             <div class="digit"><span class="number" id="days">00</span><span class="unit">дней</span></div>
@@ -197,12 +321,14 @@
             <div class="digit"><span class="number" id="minutes">00</span><span class="unit">минут</span></div>
             <div class="digit"><span class="number" id="seconds">00</span><span class="unit">секунд</span></div>
           </div>
-          <p class="quip" id="quip">Дед Мороз уже выехал. Навигатор пока молчит.</p>
+          <p class="quip" id="quip"><span class="quip-mark">✦</span> Дед Мороз уже выехал. Навигатор пока молчит.</p>
         </section>
 
         <section class="countdown-screen new-year" id="new-year-screen">
+          <p class="eyebrow">Миссия выполнена</p>
           <h1 id="new-year-title">С Новым годом!</h1>
-          <p>Официально: ждать больше нечего. Пора праздновать! 🎉</p>
+          <p>Официально: ждать больше нечего. Пора праздновать!</p>
+          <p class="celebrate">Пусть год будет классным ✦</p>
         </section>
       </div>
     </section>
@@ -219,6 +345,7 @@
       const greeting = document.getElementById('greeting');
       const quip = document.getElementById('quip');
       let currentName = '';
+      let phraseTimer;
 
       const phrases = [
         'Дед Мороз уже выехал. Навигатор пока молчит.',
@@ -233,7 +360,6 @@
         'Срочное сообщение: 2027 год уже собирает вещи.'
       ];
       let phraseIndex = 0;
-      let phraseTimer;
 
       function showCountdown(name) {
         currentName = name;
@@ -242,13 +368,14 @@
         greeting.textContent = name + ', до Нового года осталось:';
         try { localStorage.setItem('nyTimerName', name); } catch (_) {}
         update();
+        if (phraseTimer) window.clearInterval(phraseTimer);
         phraseTimer = window.setInterval(() => {
           quip.classList.add('fade');
           window.setTimeout(() => {
             phraseIndex = (phraseIndex + 1) % phrases.length;
-            quip.textContent = phrases[phraseIndex];
+            quip.innerHTML = '<span class="quip-mark">✦</span> ' + phrases[phraseIndex];
             quip.classList.remove('fade');
-          }, 250);
+          }, 300);
         }, 12000);
       }
 
