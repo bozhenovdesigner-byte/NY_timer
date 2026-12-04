@@ -323,7 +323,8 @@
       18% { opacity:1; }
       100% { opacity:0; transform:translate(var(--dx),var(--dy)) scale(.08); }
     }
-    .garland { position:absolute; z-index:4; inset:11px; border:1px solid rgba(255,239,190,.18); border-radius:25px; pointer-events:none; }
+    .garland { position:absolute; z-index:4; inset:11px; border:1px solid rgba(255,239,190,.18); border-radius:25px; pointer-events:none; opacity:0; transition:opacity .45s ease; }
+    .panel.celebrating .garland { opacity:1; }
     .garland-light {
       position:absolute; width:8px; height:8px; margin:-4px 0 0 -4px; border-radius:50%;
       background:var(--bulb); opacity:.78; box-shadow:0 0 7px 2px var(--bulb),0 0 17px 4px color-mix(in srgb,var(--bulb),transparent 45%);
