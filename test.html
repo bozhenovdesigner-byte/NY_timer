@@ -313,17 +313,29 @@
     .debug-note { margin:9px 0 0; color:rgba(235,255,242,.58); font-size:10px; line-height:1.4; }
     .fireworks { position:fixed; inset:0; z-index:5; overflow:hidden; pointer-events:none; }
     .firework {
-      position:absolute; left:var(--x); top:var(--y); width:5px; height:5px; border-radius:50%;
-      background:var(--c); box-shadow:0 0 8px 2px var(--c);
-      animation: burst 1.15s ease-out forwards;
+      position:absolute; left:var(--x); top:var(--y); width:7px; height:7px; border-radius:50%;
+      background:var(--c); box-shadow:0 0 10px 3px var(--c),0 0 24px 7px color-mix(in srgb,var(--c),transparent 42%);
+      animation: burst 1.75s cubic-bezier(.12,.72,.24,1) forwards;
     }
+    .firework::after { content:""; position:absolute; inset:-5px; border:1px solid var(--c); border-radius:50%; opacity:.7; }
     @keyframes burst {
-      0% { opacity:1; transform:translate(0,0) scale(.5); }
-      100% { opacity:0; transform:translate(var(--dx),var(--dy)) scale(0); }
+      0% { opacity:1; transform:translate(0,0) scale(.8); }
+      18% { opacity:1; }
+      100% { opacity:0; transform:translate(var(--dx),var(--dy)) scale(.08); }
     }
+    .garland { position:absolute; z-index:4; inset:11px; border:1px solid rgba(255,239,190,.18); border-radius:25px; pointer-events:none; }
+    .garland-light {
+      position:absolute; width:8px; height:8px; margin:-4px 0 0 -4px; border-radius:50%;
+      background:var(--bulb); opacity:.78; box-shadow:0 0 7px 2px var(--bulb),0 0 17px 4px color-mix(in srgb,var(--bulb),transparent 45%);
+      animation: twinkle 1.25s ease-in-out infinite alternate; animation-delay:var(--delay);
+    }
+    @keyframes twinkle { from { opacity:.35; transform:scale(.72); filter:brightness(.85); } to { opacity:1; transform:scale(1.35); filter:brightness(1.4); } }
+    .new-year.active ~ .garland { opacity:1; }
     .new-year.active { animation: appear .85s cubic-bezier(.2,.8,.2,1) both; }
     .new-year.active h1 { color:#fff6dc; text-shadow:0 0 28px rgba(247,217,154,.35),0 4px 24px rgba(0,0,0,.2); }
     .new-year.active .celebrate { animation: glow-pulse 2.4s ease-in-out infinite; }
+    .panel.celebrating { box-shadow:0 34px 100px rgba(0,0,0,.42),0 0 42px rgba(247,217,154,.16),0 0 0 8px rgba(174,255,208,.035),inset 0 1px 0 rgba(255,255,255,.19),inset 0 -30px 70px rgba(0,0,0,.13); }
+    @media (prefers-reduced-motion:reduce) { .firework,.garland-light { animation:none !important; } }
     @keyframes glow-pulse { 0%,100% { text-shadow:0 0 5px rgba(247,217,154,.15); } 50% { text-shadow:0 0 20px rgba(247,217,154,.65); } }
     @media (max-width:520px) {
       .debug-panel { top:8px; right:8px; width:min(255px,calc(100vw - 16px)); padding:10px; }
@@ -398,6 +410,8 @@
       let currentName = '';
       let phraseTimer;
       let celebrationActive = false;
+      let fireworksInterval = null;
+      let fireworksStopTimer = null;
 
       const phrases = [
         'Дед Мороз уже выехал. Навигатор пока молчит.',
@@ -413,27 +427,72 @@
       ];
       let phraseIndex = 0;
 
+      function buildGarland() {
+        const panel = document.querySelector('.panel');
+        if (panel.querySelector('.garland')) return;
+        const frame = document.createElement('div');
+        frame.className = 'garland';
+        const palette = ['#ffe39a','#ff8d8d','#a9eaff','#b8ffc9','#e9b5ff'];
+        const points = [];
+        for (let x = 4; x <= 96; x += 4.6) points.push([x, 1]);
+        for (let y = 5; y <= 95; y += 6) points.push([99, y]);
+        for (let x = 96; x >= 4; x -= 4.6) points.push([x, 99]);
+        for (let y = 95; y >= 5; y -= 6) points.push([1, y]);
+        points.forEach(([x,y], i) => {
+          const bulb = document.createElement('i');
+          bulb.className = 'garland-light';
+          bulb.style.left = x + '%'; bulb.style.top = y + '%';
+          bulb.style.setProperty('--bulb', palette[i % palette.length]);
+          bulb.style.setProperty('--delay', (i * 65 % 1250) + 'ms');
+          frame.appendChild(bulb);
+        });
+        panel.appendChild(frame);
+      }
+
       function launchFireworks() {
         const layer = document.getElementById('fireworks');
+        const panel = document.querySelector('.panel');
+        window.clearInterval(fireworksInterval);
+        window.clearTimeout(fireworksStopTimer);
         layer.innerHTML = '';
-        const colors = ['#f7d99a', '#b7f5d0', '#8ed8ff', '#ff9dbd', '#ffffff'];
-        const bursts = [{x: '22%', y: '27%'}, {x: '76%', y: '22%'}, {x: '52%', y: '15%'}, {x: '82%', y: '58%'}, {x: '18%', y: '62%'}];
-        bursts.forEach((point, burstIndex) => {
-          for (let i = 0; i < 22; i++) {
-            const angle = (Math.PI * 2 * i) / 22;
-            const distance = 35 + Math.random() * 65;
+        buildGarland();
+        panel.classList.add('celebrating');
+        const colors = ['#f7d99a','#b7f5d0','#8ed8ff','#ff9dbd','#ffffff','#ffd166'];
+        const centers = [
+          [14,25],[35,17],[66,22],[87,31],[20,57],[49,45],[77,63],[35,78],[62,83],[91,76]
+        ];
+        let wave = 0;
+        const burst = (point, waveIndex) => {
+          const [x,y] = point;
+          const count = 42;
+          for (let i = 0; i < count; i++) {
+            const angle = (Math.PI * 2 * i) / count + Math.random() * .12;
+            const distance = 65 + Math.random() * 105;
             const particle = document.createElement('i');
             particle.className = 'firework';
-            particle.style.setProperty('--x', point.x);
-            particle.style.setProperty('--y', point.y);
+            particle.style.setProperty('--x', x + '%');
+            particle.style.setProperty('--y', y + '%');
             particle.style.setProperty('--dx', Math.cos(angle) * distance + 'px');
             particle.style.setProperty('--dy', Math.sin(angle) * distance + 'px');
-            particle.style.setProperty('--c', colors[(i + burstIndex) % colors.length]);
-            particle.style.animationDelay = (burstIndex * 100) + 'ms';
+            particle.style.setProperty('--c', colors[(i + waveIndex * 2) % colors.length]);
             layer.appendChild(particle);
           }
-        });
-        window.setTimeout(() => { layer.innerHTML = ''; }, 2300);
+        };
+        const launchWave = () => {
+          const shuffled = centers.slice().sort(() => Math.random() - .5);
+          burst(shuffled[0], wave); burst(shuffled[1], wave + 1);
+          if (wave % 2 === 0) burst(shuffled[2], wave + 2);
+          wave++;
+          if (wave >= 8) {
+            window.clearInterval(fireworksInterval);
+            fireworksStopTimer = window.setTimeout(() => {
+              layer.innerHTML = '';
+              panel.classList.remove('celebrating');
+            }, 1900);
+          }
+        };
+        launchWave();
+        fireworksInterval = window.setInterval(launchWave, 760);
       }
 
       function activateNewYear() {
@@ -511,7 +570,10 @@
         countdown.classList.remove('active');
         form.classList.remove('hidden');
         document.getElementById('debug-status').textContent = 'NAME / RESET';
+        window.clearInterval(fireworksInterval);
+        window.clearTimeout(fireworksStopTimer);
         document.getElementById('fireworks').innerHTML = '';
+        document.querySelector('.panel').classList.remove('celebrating');
         if (phraseTimer) window.clearInterval(phraseTimer);
         currentName = '';
         try { localStorage.removeItem('nyTimerTestName'); } catch (_) {}
