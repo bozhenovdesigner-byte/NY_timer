@@ -437,10 +437,7 @@
       }
 
       function activateNewYear() {
-        if (celebrationActive) {
-          launchFireworks();
-          return;
-        }
+        if (celebrationActive) return;
         celebrationActive = true;
         countdown.classList.remove('active');
         form.classList.add('hidden');
