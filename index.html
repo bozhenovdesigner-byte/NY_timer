@@ -239,6 +239,28 @@
     }
     .quip.fade { opacity: 0; transform: translateY(4px); }
     .quip-mark { color: var(--gold); }
+    .change-name {
+      display: block;
+      min-width: 0;
+      min-height: 36px;
+      margin: 14px auto 0;
+      padding: 0 15px;
+      border: 1px solid rgba(211,255,225,.22);
+      border-radius: 999px;
+      background: rgba(2,27,19,.2);
+      color: rgba(235,255,242,.72);
+      font-size: 11px;
+      font-weight: 650;
+      letter-spacing: .02em;
+      box-shadow: none;
+    }
+    .change-name:hover {
+      transform: translateY(-1px);
+      border-color: rgba(211,255,225,.42);
+      background: rgba(2,27,19,.38);
+      color: #fff;
+      box-shadow: none;
+    }
     .bauble {
       position: absolute;
       z-index: 3;
@@ -359,6 +381,7 @@
             <div class="digit"><span class="number" id="seconds">00</span><span class="unit">секунд</span></div>
           </div>
           <p class="quip" id="quip"><span class="quip-mark">✦</span> Дед Мороз уже выехал. Навигатор пока молчит.</p>
+          <button class="change-name" id="change-name" type="button">Поменять имя</button>
         </section>
 
         <section class="countdown-screen new-year" id="new-year-screen">
@@ -509,6 +532,21 @@
           document.getElementById(id).textContent = id === 'days' ? String(value) : String(value).padStart(2, '0');
         });
       }
+
+      document.getElementById('change-name').addEventListener('click', () => {
+        if (phraseTimer) {
+          window.clearInterval(phraseTimer);
+          phraseTimer = null;
+        }
+        currentName = '';
+        try { localStorage.removeItem('nyTimerName'); } catch (_) {}
+        countdown.classList.remove('active');
+        newYear.classList.remove('active');
+        form.classList.remove('hidden');
+        nameInput.value = '';
+        error.textContent = '';
+        nameInput.focus();
+      });
 
       form.addEventListener('submit', event => {
         event.preventDefault();
