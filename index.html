@@ -428,6 +428,69 @@
       aim.innerHTML = '<i class="aim-ring"></i>';
       document.body.appendChild(aim);
       const pointerFine = window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+      // Звук синтезируется на лету через Web Audio API — никаких внешних файлов.
+      let audioContext = null;
+      function getAudioContext() {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!audioContext) audioContext = new AudioCtx();
+        if (audioContext.state === 'suspended') audioContext.resume().catch(() => {});
+        return audioContext;
+      }
+      function playShotSound() {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(920, now);
+        osc.frequency.exponentialRampToValueAtTime(150, now + 0.105);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.13, now + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.125);
+      }
+      function playGlassBreakSound() {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        // Короткий цифровой хруст.
+        const length = Math.floor(ctx.sampleRate * 0.32);
+        const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < length; i++) {
+          const fade = Math.pow(1 - i / length, 2.8);
+          data[i] = (Math.random() * 2 - 1) * fade;
+        }
+        const noise = ctx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'highpass';
+        filter.frequency.value = 1250;
+        const crunch = ctx.createGain();
+        crunch.gain.setValueAtTime(0.0001, now);
+        crunch.gain.exponentialRampToValueAtTime(0.19, now + 0.008);
+        crunch.gain.exponentialRampToValueAtTime(0.0001, now + 0.31);
+        noise.connect(filter).connect(crunch).connect(ctx.destination);
+        noise.start(now);
+        // Несколько негармонических стеклянных обертонов с разным затуханием.
+        [1180, 1670, 2310, 2980, 3740].forEach((frequency, index) => {
+          const tone = ctx.createOscillator();
+          const volume = ctx.createGain();
+          tone.type = index % 2 ? 'triangle' : 'sine';
+          tone.frequency.setValueAtTime(frequency * (0.96 + Math.random() * 0.08), now);
+          volume.gain.setValueAtTime(0.0001, now);
+          volume.gain.exponentialRampToValueAtTime(0.055 / (index + 1), now + 0.006);
+          volume.gain.exponentialRampToValueAtTime(0.0001, now + 0.22 + Math.random() * 0.32);
+          tone.connect(volume).connect(ctx.destination);
+          tone.start(now);
+          tone.stop(now + 0.58);
+        });
+      }
+
       const baubles = document.querySelectorAll('.bauble');
       baubles.forEach(ball => {
         ball.dataset.hits = '0';
@@ -436,6 +499,7 @@
         ball.addEventListener('click', event => {
           if (event.button !== 0 || ball.classList.contains('destroying')) return;
           event.preventDefault();
+          playShotSound();
           const hits = Number(ball.dataset.hits || 0) + 1;
           ball.dataset.hits = String(hits);
           const flash = document.createElement('i');
@@ -448,6 +512,7 @@
           void ball.offsetWidth;
           ball.classList.add('hit');
           if (hits >= (Number(ball.dataset.requiredHits) || (ball.dataset.requiredHits = String(3 + Math.floor(Math.random() * 2)), Number(ball.dataset.requiredHits)))) {
+            playGlassBreakSound();
             ball.classList.add('destroying');
             aim.classList.remove('visible');
             const rect = ball.getBoundingClientRect();
@@ -467,7 +532,17 @@
               document.body.appendChild(shard);
               window.setTimeout(() => shard.remove(), 850);
             }
-            window.setTimeout(() => ball.remove(), 420);
+            window.setTimeout(() => {
+              ball.style.visibility = 'hidden';
+              ball.classList.remove('destroying', 'hit');
+              ball.dataset.hits = '0';
+              delete ball.dataset.requiredHits;
+              // Возвращаем шарик через случайные 5–7 секунд.
+              window.setTimeout(() => {
+                ball.style.visibility = '';
+                ball.classList.remove('hit');
+              }, 5000 + Math.random() * 2000);
+            }, 420);
           }
         });
       });
