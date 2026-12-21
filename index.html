@@ -439,6 +439,15 @@
         if (audioContext.state === 'suspended') audioContext.resume().catch(() => {});
         return audioContext;
       }
+      // iOS требует разблокировать Web Audio непосредственно в жесте пользователя.
+      // Делаем это на pointerdown, до выстрела на pointerup.
+      function unlockAudio() {
+        const ctx = getAudioContext();
+        if (ctx && ctx.state !== 'running') {
+          try { ctx.resume().catch(() => {}); } catch (_) {}
+        }
+      }
+
       function playShotSound() {
         const ctx = getAudioContext();
         if (!ctx) return;
@@ -506,6 +515,7 @@
         ball.dataset.hits = '0';
         ball.addEventListener('pointerenter', () => { if (pointerFine) aim.classList.add('visible'); });
         ball.addEventListener('pointerleave', () => aim.classList.remove('visible'));
+        ball.addEventListener('pointerdown', unlockAudio, {passive:true});
         const shoot = event => {
           if (ball.classList.contains('destroying') || ball.style.visibility === 'hidden') return;
           event.preventDefault();
