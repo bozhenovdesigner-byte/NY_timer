@@ -285,7 +285,7 @@
 
 
     /* Новогодний тир */
-    .bauble { pointer-events:auto; cursor:none; user-select:none; -webkit-user-drag:none; }
+    .bauble { z-index:6; pointer-events:auto !important; cursor:none; user-select:none; -webkit-user-drag:none; }
     .bauble:hover { filter:brightness(1.12) drop-shadow(0 0 22px rgba(255,255,255,.55)); }
     .bauble.hit { animation: target-hit .22s ease-out; }
     .bauble[data-hits="1"] { filter:brightness(.88) saturate(.9); }
@@ -433,7 +433,7 @@
         ball.dataset.hits = '0';
         ball.addEventListener('pointerenter', () => { if (pointerFine) aim.classList.add('visible'); });
         ball.addEventListener('pointerleave', () => aim.classList.remove('visible'));
-        ball.addEventListener('pointerdown', event => {
+        ball.addEventListener('click', event => {
           if (event.button !== 0 || ball.classList.contains('destroying')) return;
           event.preventDefault();
           const hits = Number(ball.dataset.hits || 0) + 1;
