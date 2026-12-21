@@ -294,6 +294,7 @@
     }
     .audio-toggle:hover { transform:translateY(-1px); background:rgba(12,65,46,.96); box-shadow:0 5px 20px rgba(0,0,0,.28); }
     .audio-toggle.enabled { border-color:rgba(183,245,208,.65); color:#b7f5d0; }
+    @media (hover:hover) and (pointer:fine) { .audio-toggle { display:none; } }
     @media (max-width:520px) { .audio-toggle { right:10px; bottom:calc(10px + env(safe-area-inset-bottom)); min-height:40px; height:40px; } }
 
     /* Новогодний тир */
@@ -463,45 +464,47 @@
         if (audioContext.state === 'suspended') audioContext.resume().catch(() => {});
         return audioContext;
       }
-      // Явное включение звука — наиболее надёжный способ разблокировки Web Audio на iOS/PWA.
+      // iOS/Safari: для разблокировки Web Audio нужен реальный источник,
+      // запущенный прямо внутри пользовательского жеста (не только resume()).
       const audioToggle = document.getElementById('audio-toggle');
       function unlockAudio() {
         const ctx = getAudioContext();
-        if (ctx && ctx.state !== 'running') {
-          try { ctx.resume().catch(() => {}); } catch (_) {}
-        }
+        if (!ctx) return null;
+        try {
+          const silent = ctx.createBufferSource();
+          silent.buffer = ctx.createBuffer(1, 1, ctx.sampleRate);
+          silent.connect(ctx.destination);
+          silent.start(0);
+        } catch (_) {}
+        try { ctx.resume().catch(() => {}); } catch (_) {}
+        return ctx;
       }
-      audioToggle.addEventListener('pointerdown', unlockAudio, {passive:true});
       audioToggle.addEventListener('click', () => {
-        const ctx = getAudioContext();
+        const ctx = unlockAudio();
         if (!ctx) {
-          audioToggle.textContent = 'Звук недоступен';
+          audioToggle.textContent = 'Web Audio недоступен';
           return;
         }
-        try {
+        // Тестовый сигнал запускаем только после фактического resume.
+        ctx.resume().then(() => {
+          if (ctx.state !== 'running') throw new Error('AudioContext not running');
           const now = ctx.currentTime;
           const tone = ctx.createOscillator();
           const volume = ctx.createGain();
           tone.type = 'sine';
           tone.frequency.setValueAtTime(660, now);
           volume.gain.setValueAtTime(0.0001, now);
-          volume.gain.exponentialRampToValueAtTime(0.09, now + 0.015);
-          volume.gain.exponentialRampToValueAtTime(0.0001, now + 0.2);
+          volume.gain.exponentialRampToValueAtTime(0.12, now + 0.015);
+          volume.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
           tone.connect(volume).connect(ctx.destination);
           tone.start(now);
-          tone.stop(now + 0.21);
-          ctx.resume().then(() => {
-            if (ctx.state === 'running') {
-              audioToggle.textContent = '🔊 Звук включён';
-              audioToggle.classList.add('enabled');
-              audioToggle.setAttribute('aria-pressed', 'true');
-            }
-          }).catch(() => {
-            audioToggle.textContent = 'Нажми ещё раз';
-          });
-        } catch (_) {
-          audioToggle.textContent = 'Нажми ещё раз';
-        }
+          tone.stop(now + 0.29);
+          audioToggle.textContent = '🔊 Звук включён';
+          audioToggle.classList.add('enabled');
+          audioToggle.setAttribute('aria-pressed', 'true');
+        }).catch(() => {
+          audioToggle.textContent = 'Звук не запустился — нажми ещё раз';
+        });
       });
 
       function playShotSound() {
