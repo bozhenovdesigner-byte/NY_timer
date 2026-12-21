@@ -285,17 +285,21 @@
 
 
     .audio-toggle {
-      position:fixed; z-index:30; right:14px; bottom:calc(14px + env(safe-area-inset-bottom));
-      min-width:0; min-height:42px; height:42px; padding:0 15px;
-      border:1px solid rgba(220,255,232,.28); border-radius:999px;
-      background:rgba(5,35,27,.88); color:#eaffef; font-size:12px; font-weight:750;
+      position:fixed; z-index:30; left:50%; bottom:calc(14px + env(safe-area-inset-bottom));
+      transform:translateX(-50%); width:min(790px, calc(100vw - 48px));
+      min-width:0; min-height:42px; height:42px; padding:0 16px;
+      display:flex; align-items:center; justify-content:center; gap:9px;
+      border:1px solid rgba(220,255,232,.28); border-radius:14px;
+      background:rgba(5,35,27,.9); color:#fff; font-size:12px; font-weight:750;
       letter-spacing:.02em; box-shadow:0 5px 20px rgba(0,0,0,.28);
       -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
     }
-    .audio-toggle:hover { transform:translateY(-1px); background:rgba(12,65,46,.96); box-shadow:0 5px 20px rgba(0,0,0,.28); }
-    .audio-toggle.enabled { border-color:rgba(183,245,208,.65); color:#b7f5d0; }
+    .audio-toggle svg { width:17px; height:17px; flex:none; stroke:currentColor; }
+    .audio-toggle:hover { transform:translate(-50%, -1px); background:rgba(12,65,46,.96); box-shadow:0 5px 20px rgba(0,0,0,.28); }
+    .audio-toggle.enabled { border-color:rgba(220,255,232,.45); color:#fff; }
     @media (hover:hover) and (pointer:fine) { .audio-toggle { display:none; } }
-    @media (max-width:520px) { .audio-toggle { right:10px; bottom:calc(10px + env(safe-area-inset-bottom)); min-height:40px; height:40px; } }
+    @media (max-width:720px) { .audio-toggle { width:calc(100vw - 58px); } }
+    @media (max-width:520px) { .audio-toggle { width:calc(100vw - 36px); bottom:calc(10px + env(safe-area-inset-bottom)); min-height:40px; height:40px; } }
 
     /* Новогодний тир */
     .bauble { z-index:6; pointer-events:auto !important; cursor:none; user-select:none; -webkit-user-drag:none; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
@@ -443,7 +447,7 @@
     </section>
   </main>
 
-  <button class="audio-toggle" id="audio-toggle" type="button" aria-pressed="false">🔇 Включить звук</button>
+  <button class="audio-toggle" id="audio-toggle" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg><span class="audio-label">Включить звук</span></button>
 
   <script>
     (() => {
@@ -467,6 +471,7 @@
       // iOS/Safari: для разблокировки Web Audio нужен реальный источник,
       // запущенный прямо внутри пользовательского жеста (не только resume()).
       const audioToggle = document.getElementById('audio-toggle');
+      const audioLabel = audioToggle.querySelector('.audio-label');
       function unlockAudio() {
         const ctx = getAudioContext();
         if (!ctx) return null;
@@ -482,7 +487,7 @@
       audioToggle.addEventListener('click', () => {
         const ctx = unlockAudio();
         if (!ctx) {
-          audioToggle.textContent = 'Web Audio недоступен';
+          audioLabel.textContent = 'Web Audio недоступен';
           return;
         }
         // Тестовый сигнал запускаем только после фактического resume.
@@ -499,11 +504,11 @@
           tone.connect(volume).connect(ctx.destination);
           tone.start(now);
           tone.stop(now + 0.29);
-          audioToggle.textContent = '🔊 Звук включён';
+          audioLabel.textContent = 'Звук включён';
           audioToggle.classList.add('enabled');
           audioToggle.setAttribute('aria-pressed', 'true');
         }).catch(() => {
-          audioToggle.textContent = 'Звук не запустился — нажми ещё раз';
+          audioLabel.textContent = 'Звук не запустился — нажми ещё раз';
         });
       });
 
