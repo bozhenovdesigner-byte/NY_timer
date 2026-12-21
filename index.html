@@ -306,6 +306,13 @@
     @keyframes shot-flash { to { opacity:0; transform:scale(3); } }
     .shard { position:fixed; z-index:8; width:7px; height:11px; border:1px solid rgba(255,255,255,.75); border-radius:2px 5px 3px 4px; pointer-events:none; animation:shard-fly .75s cubic-bezier(.12,.65,.3,1) forwards; }
     @keyframes shard-fly { to { opacity:0; transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(.25); } }
+    /* Санта — редкая летающая цель */
+    .santa-flight { position:fixed; z-index:12; left:0; top:var(--santa-y); width:clamp(150px, 22vw, 270px); pointer-events:none; will-change:transform; animation:santa-cross 24s linear forwards; }
+    .santa-target { display:block; width:100%; height:auto; pointer-events:auto; cursor:crosshair; user-select:none; -webkit-user-drag:none; -webkit-tap-highlight-color:transparent; touch-action:manipulation; filter:drop-shadow(0 9px 12px rgba(0,0,0,.32)) drop-shadow(0 0 15px rgba(255,232,174,.22)); }
+    .santa-target.shot-down { pointer-events:none; animation:santa-shot-down .72s ease-in forwards; }
+    @keyframes santa-cross { from { transform:translateX(-115%); } to { transform:translateX(calc(100vw + 115%)); } }
+    @keyframes santa-shot-down { 0% { opacity:1; transform:rotate(0) scale(1); } 35% { opacity:1; transform:rotate(-12deg) scale(1.08); } 100% { opacity:0; transform:translateY(95px) rotate(38deg) scale(.72); } }
+    @media (max-width:520px) { .santa-flight { width:clamp(125px, 34vw, 190px); } }
     @media (hover:none), (pointer:coarse) { .aim-cursor { display:none; } .bauble { cursor:pointer; } }
     @media (prefers-reduced-motion:reduce) { .shot-flash,.shard { animation-duration:.01ms; } }
 
@@ -575,6 +582,55 @@
           aim.style.top = event.clientY + 'px';
         }
       });
+
+      // Раз в минуту Санта пересекает экран. Одно попадание — и он падает.
+      function launchSanta() {
+        const flight = document.createElement('div');
+        flight.className = 'santa-flight';
+        flight.style.setProperty('--santa-y', (12 + Math.random() * 48) + 'vh');
+        const santa = document.createElement('img');
+        santa.className = 'santa-target';
+        santa.src = 'santa.png';
+        santa.alt = '';
+        santa.draggable = false;
+        santa.addEventListener('pointerdown', unlockAudio, {passive:true});
+        let shot = false;
+        const shootSanta = event => {
+          if (shot) return;
+          shot = true;
+          event.preventDefault();
+          playShotSound();
+          santa.classList.add('shot-down');
+          const rect = santa.getBoundingClientRect();
+          const flash = document.createElement('i');
+          flash.className = 'shot-flash';
+          flash.style.left = event.clientX + 'px';
+          flash.style.top = event.clientY + 'px';
+          document.body.appendChild(flash);
+          window.setTimeout(() => flash.remove(), 320);
+          // Небольшой салют из искр вместо стеклянных осколков.
+          for (let i = 0; i < 10; i++) {
+            const shard = document.createElement('i');
+            shard.className = 'shard';
+            shard.style.left = (rect.left + rect.width / 2) + 'px';
+            shard.style.top = (rect.top + rect.height / 2) + 'px';
+            shard.style.background = ['#ffe39a','#ffffff','#ff7777','#b7f5d0'][i % 4];
+            const angle = Math.PI * 2 * i / 10 + Math.random() * .2;
+            const distance = 28 + Math.random() * 65;
+            shard.style.setProperty('--dx', Math.cos(angle) * distance + 'px');
+            shard.style.setProperty('--dy', Math.sin(angle) * distance + 'px');
+            shard.style.setProperty('--rot', (Math.random() * 540 - 270) + 'deg');
+            document.body.appendChild(shard);
+            window.setTimeout(() => shard.remove(), 850);
+          }
+          window.setTimeout(() => flight.remove(), 800);
+        };
+        santa.addEventListener(pointerFine ? 'click' : 'pointerup', shootSanta);
+        flight.appendChild(santa);
+        document.body.appendChild(flight);
+        window.setTimeout(() => flight.remove(), 26000);
+      }
+      window.setInterval(launchSanta, 60000);
 
       const form = document.getElementById('name-form');
       const nameInput = document.getElementById('name');
