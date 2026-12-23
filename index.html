@@ -309,6 +309,7 @@
 
     /* Новогодний тир */
     .bauble { z-index:6; pointer-events:auto !important; cursor:none; user-select:none; -webkit-user-drag:none; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+    body:not(.game-unlocked) .bauble { pointer-events:none !important; cursor:default; }
     .bauble.respawning { animation: respawn-pop .55s cubic-bezier(.2,.8,.2,1) both; }
     @keyframes respawn-pop { 0% { opacity:0; transform:scale(.45) rotate(-18deg); } 70% { opacity:1; transform:scale(1.12) rotate(5deg); } 100% { opacity:1; transform:scale(1) rotate(0); } }
     .bauble:hover { filter:brightness(1.12) drop-shadow(0 0 22px rgba(255,255,255,.55)); }
@@ -621,6 +622,25 @@
         else ctx.resume().then(play).catch(() => {});
       }
 
+      let gameUnlocked = false;
+      let santaInterval = null;
+      function unlockGame() {
+        if (gameUnlocked) return;
+        gameUnlocked = true;
+        document.body.classList.add('game-unlocked');
+        santaInterval = window.setInterval(launchSanta, 20000);
+      }
+      function lockGame() {
+        gameUnlocked = false;
+        document.body.classList.remove('game-unlocked');
+        if (santaInterval) {
+          window.clearInterval(santaInterval);
+          santaInterval = null;
+        }
+        document.querySelectorAll('.santa-flight').forEach(flight => flight.remove());
+        aim.classList.remove('visible');
+      }
+
       const baubles = document.querySelectorAll('.bauble');
       baubles.forEach(ball => {
         ball.dataset.hits = '0';
@@ -628,7 +648,7 @@
         ball.addEventListener('pointerleave', () => aim.classList.remove('visible'));
         ball.addEventListener('pointerdown', unlockAudio, {passive:true});
         const shoot = event => {
-          if (ball.classList.contains('destroying') || ball.style.visibility === 'hidden') return;
+          if (!gameUnlocked || ball.classList.contains('destroying') || ball.style.visibility === 'hidden') return;
           event.preventDefault();
           playShotSound();
           const hits = Number(ball.dataset.hits || 0) + 1;
@@ -691,7 +711,7 @@
       function launchSanta() {
         // Не запускаем новый пролёт, пока предыдущий ещё находится в DOM.
         // Это защищает от наложения при задержках таймеров/анимаций в браузере.
-        if (document.querySelector('.santa-flight')) return;
+        if (!gameUnlocked || document.querySelector('.santa-flight')) return;
         const flight = document.createElement('div');
         flight.className = 'santa-flight';
         flight.style.setProperty('--santa-y', (22 + Math.random() * 34) + 'vh');
@@ -749,8 +769,6 @@
         document.body.appendChild(flight);
         window.setTimeout(() => flight.remove(), 19000);
       }
-      window.setInterval(launchSanta, 20000);
-
       const form = document.getElementById('name-form');
       const nameInput = document.getElementById('name');
       const error = document.getElementById('error');
@@ -838,6 +856,7 @@
 
       function activateNewYear(name) {
         currentName = (name || '').trim();
+        if (currentName) unlockGame();
         if (currentName) {
           try { localStorage.setItem('nyTimerName', currentName); } catch (_) {}
         }
@@ -852,6 +871,7 @@
 
       function showCountdown(name) {
         currentName = name;
+        unlockGame();
         form.classList.add('hidden');
         countdown.classList.add('active');
         newYear.classList.remove('active');
@@ -893,6 +913,7 @@
           phraseTimer = null;
         }
         currentName = '';
+        lockGame();
         try { localStorage.removeItem('nyTimerName'); } catch (_) {}
         countdown.classList.remove('active');
         newYear.classList.remove('active');
