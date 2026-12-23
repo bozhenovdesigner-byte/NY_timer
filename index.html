@@ -682,6 +682,9 @@
 
       // Дед Мороз появляется каждые 20 секунд. Три попадания — и он пикирует.
       function launchSanta() {
+        // Не запускаем новый пролёт, пока предыдущий ещё находится в DOM.
+        // Это защищает от наложения при задержках таймеров/анимаций в браузере.
+        if (document.querySelector('.santa-flight')) return;
         const flight = document.createElement('div');
         flight.className = 'santa-flight';
         flight.style.setProperty('--santa-y', (22 + Math.random() * 34) + 'vh');
