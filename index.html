@@ -180,6 +180,14 @@
     button:hover { transform: translateY(-2px); filter: brightness(1.06); box-shadow: 0 11px 26px rgba(0,0,0,.23), 0 0 22px rgba(247,217,154,.16); }
     button:active { transform: translateY(0) scale(.985); }
     button:focus-visible { outline: 2px solid white; outline-offset: 4px; }
+    .game-hint {
+      max-width: 470px;
+      margin: 11px auto 0;
+      color: rgba(232,255,240,.62);
+      font-size: 11px;
+      line-height: 1.45;
+      letter-spacing: .01em;
+    }
     .error { min-height: 20px; margin: 10px 0 0; color: #ffdfaa; font-size: 12px; }
     .countdown-screen { display: none; }
     .countdown-screen.active { display: block; animation: appear .7s cubic-bezier(.2,.8,.2,1) both; }
@@ -419,6 +427,7 @@
             <input id="name" name="name" type="text" maxlength="24" autocomplete="given-name" placeholder="Как тебя зовут?" aria-label="Твоё имя">
             <button type="submit">Поехали <span aria-hidden="true">→</span></button>
           </div>
+          <p class="game-hint">После старта можно пострелять по ёлочным шарам — разбивай их попаданиями. И не пропусти Деда Мороза: это босс на десять попаданий.</p>
           <p class="error" id="error" role="status"></p>
         </form>
 
